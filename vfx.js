@@ -3,8 +3,9 @@
 import {T,v3} from './core.js';
 import {G,LIB} from './world.js';
 export const Q={k:1}; // how many particles this device gets
+const many=[];export const thin=k=>{for(const[g,n]of many)g.instanceCount=Math.round(n*k)}; // slower devices draw fewer of the numerous ones
 const base=o=>({tN:G.tN,T:G.T,t:{value:0},on:{value:1},...o});
-const inst=(geo,n,A)=>{const g=new T.InstancedBufferGeometry();g.index=geo.index;for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);for(const k in A){const a=A[k];g.setAttribute(k,new T.InstancedBufferAttribute(a,a.length/n))}g.instanceCount=n;return g};
+const inst=(geo,n,A)=>{const g=new T.InstancedBufferGeometry();g.index=geo.index;for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);for(const k in A){const a=A[k];g.setAttribute(k,new T.InstancedBufferAttribute(a,a.length/n))}g.instanceCount=n;if(n>300)many.push([g,n]);return g};
 export const seeds=(n,w=4)=>{const a=new Float32Array(n*w);for(let i=0;i<a.length;i++)a[i]=Math.random();return a};
 const done=(scene,m,order)=>{m.frustumCulled=false;m.renderOrder=order;m.matrixAutoUpdate=false;scene.add(m);m.u=m.material.uniforms;return m};
 const NEAR='float nearF(float z){return smoothstep(1.2,4.5,z);}';
