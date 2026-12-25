@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>สามพลัง เวหา เหมันต์ คชา</title>
+<meta name="claude:search" content="A short interactive 3D film about three original heroes and their powers. Veha gathers a storm of light feathers into giant wings and falls as a green beam that opens the water. Hemant grows a giant flower of ice, freezes time and shatters it into glass. Khacha calls a giant elephant of fire that charges and cracks the ground into lava. In the finale the three powers meet in the sky and become a spiral galaxy. The viewer can turn the camera, zoom, pause, slow down and jump between chapters.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Chonburi&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3f6ff;--night:#05070d;--c:#f3f6ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night)}
+body{color:var(--ink);font:500 16px/1.45 "Chakra Petch",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px;font-size:18px}
+#load b{font:400 clamp(44px,11vw,84px)/1.2 "Chonburi",serif}
+#title{position:fixed;left:clamp(18px,5vw,72px);bottom:clamp(132px,24vh,210px);pointer-events:none;opacity:0;transform:translateY(14px);transition:opacity .9s,transform 1.4s cubic-bezier(.1,.8,.2,1)}
+#title.on{opacity:1;transform:none}
+#title h1{margin:0;font:400 clamp(54px,11vw,128px)/1.12 "Chonburi",serif;text-shadow:0 0 34px #05070dcc}
+#title p{margin:4px 0 0 .15em;font-size:clamp(18px,2.4vw,27px);text-shadow:0 0 14px #05070d}
+#title[data-c=open]{left:0;right:0;text-align:center}#title[data-c=all]{bottom:auto;top:clamp(26px,7vh,72px)}#title[data-c=all] h1{font-size:clamp(46px,8vw,96px)}#title[data-c=open]{bottom:38vh}
+#title[data-c=veha] h1{color:#7dffc4}#title[data-c=hemant] h1{color:#b9dcff}#title[data-c=khacha] h1{color:#ffc46b}
+#ui{position:fixed;inset:auto 0 0;padding:28px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:linear-gradient(#05070d00,#05070dd9 58%);transition:opacity .5s}
+.quiet #ui{opacity:0;pointer-events:none}.quiet canvas{cursor:none}
+#line{position:relative;height:30px;max-width:1080px;margin:0 auto}
+#line i{position:absolute;inset:13px 0;border-radius:2px;background:#f3f6ff38}#fill{transform-origin:0 50%;background:var(--ink)!important}
+#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#seek:focus-visible~#fill{outline:3px solid #7dffc4;outline-offset:4px}
+#row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;max-width:1080px;margin:0 auto}#chap,#ctl{display:flex;gap:4px;align-items:center}
+button{min-height:44px;padding:0 14px;border:0;border-radius:4px;background:none;color:var(--ink);font:700 16px "Chakra Petch",system-ui,sans-serif;cursor:pointer}
+button:hover{background:#f3f6ff24}button:focus-visible{outline:3px solid #7dffc4;outline-offset:2px}
+#chap button{color:#f3f6ffb8}#chap button[aria-current=true]{color:var(--k);box-shadow:inset 0 -3px var(--k);border-radius:4px 4px 0 0}
+#slow[aria-pressed=true],#snd[aria-pressed=true]{background:#f3f6ff;color:#0b0f19}
+#play{width:48px;padding:0;display:grid;place-items:center}#play svg{width:22px;height:22px;fill:currentColor}#play[data-p="1"] .b,#play[data-p="0"] .a{display:none}
+#mid{position:fixed;right:clamp(18px,5vw,72px);bottom:clamp(120px,20vh,160px);display:flex;gap:10px}#mid button{background:#0b0f19d9;white-space:nowrap}#again{background:#f3f6ff!important;color:#0b0f19;font-size:18px;padding:0 24px}
+@media(max-width:640px){button{padding:0 9px;font-size:15px}#row{justify-content:center;gap:2px 8px}#title{bottom:auto;top:clamp(26px,7vh,72px)}#title[data-c=open]{top:auto}#mid{right:auto;left:50%;transform:translateX(-50%);bottom:150px}}
+@media(max-height:460px){#title{bottom:104px}#title h1,#title[data-c=all] h1{font-size:50px}#title[data-c=all]{top:14px}#ui{padding-top:14px}#mid{bottom:104px}}
+@media(prefers-reduced-motion:reduce){#title,#ui{transition:none}}
+</style>
+</head>
+<body>
+<div id="load"><b>สามพลัง</b><span id="msg" role="status">กำลังโหลด</span></div>
+<div id="title"><h1 id="t1"></h1><p id="t2"></p></div>
+<div id="mid"><button id="back" type="button" hidden>กลับมุมกล้องหนัง</button><button id="again" type="button" hidden>ดูอีกครั้ง</button></div>
+<div id="ui" hidden>
+<div id="line"><i></i><input id="seek" type="range" min="0" max="100" step="0.05" value="0" aria-label="เลื่อนเวลาในหนัง"><i id="fill"></i></div>
+<div id="row">
+<div id="chap" role="group" aria-label="เลือกดูทีละช่วง"><button type="button" data-c="veha" style="--k:#7dffc4">เวหา</button><button type="button" data-c="hemant" style="--k:#b9dcff">เหมันต์</button><button type="button" data-c="khacha" style="--k:#ffc46b">คชา</button><button type="button" data-c="all" style="--k:#f3f6ff">รวมพลัง</button></div>
+<div id="ctl"><button id="play" type="button" data-p="1" aria-label="หยุดภาพ"><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button><button id="slow" type="button" aria-pressed="false">ภาพช้า</button><button id="snd" type="button" aria-pressed="false">เปิดเสียง</button><button id="hide" type="button">ซ่อนปุ่ม</button></div>
+</div>
+</div>
+<script>
+const bad=()=>{if(!window.film)document.getElementById('msg').textContent='โหลดไม่สำเร็จ ลองรีเฟรช หรือเปิดด้วยเบราว์เซอร์ที่รองรับ WebGL'};addEventListener('error',bad,true);addEventListener('unhandledrejection',bad);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="./show.js"></script>
+</body>
+</html>
