@@ -92,6 +92,16 @@ export function crystalGeo(L,r,n=6,R=rng(5)){
 
 /* ---------- one skinned mesh per material ----------
    Every rigid part follows exactly one joint, so a whole fighter costs about ten draws. */
+/* corners that are identical are kept once, so the graphics card works out each of them only once */
+function weld(g){
+  const p=g.attributes.position.array,m=g.attributes.normal.array,u=g.attributes.uv.array,b=g.attributes.skinIndex.array,n=p.length/3,K=new Int32Array(n*9);
+  for(let i=0;i<n;i++){const k=i*9;for(let j=0;j<3;j++){K[k+j]=Math.round(p[i*3+j]*1e4);K[k+3+j]=Math.round(m[i*3+j]*500)}K[k+6]=Math.round(u[i*2]*8192);K[k+7]=Math.round(u[i*2+1]*8192);K[k+8]=b[i*4]}
+  let S=1;while(S<n*2)S*=2;const H=new Int32Array(S),ix=new Uint32Array(n),own=new Uint32Array(n);let c=0;
+  for(let i=0;i<n;i++){const k=i*9;let h=7;for(let j=0;j<9;j++)h=Math.imul(h^K[k+j],16777619)^h>>>13;h=(h^h>>>15)&S-1;
+    for(;;){const e=H[h];if(!e){own[c]=i;H[h]=++c;ix[i]=c-1;break}const q=own[e-1]*9;let same=true;for(let j=0;j<9;j++)if(K[q+j]!==K[k+j]){same=false;break}if(same){ix[i]=e-1;break}h=h+1&S-1}}
+  for(const[a,t]of Object.entries(g.attributes)){const z=t.itemSize,o=new t.array.constructor(c*z);for(let i=0;i<c;i++)for(let j=0;j<z;j++)o[i*z+j]=t.array[own[i]*z+j];g.setAttribute(a,new T.BufferAttribute(o,z))}
+  g.setIndex(new T.BufferAttribute(ix,1));return g;
+}
 export function skin(scene,root,bones){
   scene.updateMatrixWorld(true);const set=new Set(bones),by=new Map();
   bones.forEach((b,bi)=>{const inv=b.matrixWorld.clone().invert(),mir=b.matrixWorld.determinant()<0;
@@ -102,7 +112,7 @@ export function skin(scene,root,bones){
         const si=new Uint16Array(N*4),sw=new Float32Array(N*4);for(let i=0;i<N;i++){si[i*4]=bi;sw[i*4]=1}g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));by.get(k).g.push(g);c.userData.gone=1}walk(c)}};walk(b);
     const drop=o=>{for(const c of[...o.children]){if(set.has(c))continue;if(c.userData.gone)c.removeFromParent();else drop(c)}};drop(b)});
   const sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4())),out=[];
-  for(const l of by.values()){const o=new T.SkinnedMesh(mergeGeometries(l.g),l.m);o.bindMode='detached';o.bind(sk,new T.Matrix4());o.updateMatrixWorld=T.Mesh.prototype.updateMatrixWorld; // flip() owns bindMatrixInverse
+  for(const l of by.values()){const o=new T.SkinnedMesh(weld(mergeGeometries(l.g)),l.m);o.bindMode='detached';o.bind(sk,new T.Matrix4());o.updateMatrixWorld=T.Mesh.prototype.updateMatrixWorld; // flip() owns bindMatrixInverse
     o.castShadow=o.receiveShadow=l.s;o.frustumCulled=false;scene.add(o);out.push(o)}
   return{meshes:out,flip(f){for(const o of out){o.scale.x=f?-1:1;o.bindMatrixInverse.makeScale(f?-1:1,1,1)}}};
 }
