@@ -18,7 +18,7 @@ const mute=new Proxy({},{get:()=>()=>{}}),rigs={};
 for(const[k,f]of[['veha',makeVeha],['hemant',makeHemant],['khacha',makeKhacha]]){rigs[k]=f(scene,mute);rigs[k].root.scale.x=1;rigs[k].flip(false);step(15+Object.keys(rigs).length*12);await rest()}
 
 /* ---------- chapters ---------- */
-const CH=[{id:'open',d:6.4,pal:[.2,0,0,.85],cast:[],m:pa.open},{id:'veha',d:17,pal:[1,0,0,0],env:'veha',cast:['veha'],m:pv},{id:'hemant',d:17.6,pal:[0,1,0,0],env:'hemant',cast:['hemant'],m:ph},{id:'khacha',d:18,pal:[0,0,1,0],env:'khacha',cast:['khacha'],m:pk},{id:'fight',d:pf.LEN,pal:[.3,0,0,.9],floor:'torn',env:'all',cast:['veha','hemant','khacha'],m:pf},{id:'all',d:20,pal:[.12,0,0,1],env:'all',cast:['veha','hemant','khacha'],m:pa}];
+const CH=[{id:'open',d:6.4,pal:[.2,0,0,.85],cast:[],m:pa.open},{id:'veha',d:17,pal:[1,0,0,0],env:'veha',cast:['veha'],m:pv},{id:'hemant',d:17.6,pal:[0,1,0,0],env:'hemant',cast:['hemant'],m:ph},{id:'khacha',d:18,pal:[0,0,1,0],env:'khacha',cast:['khacha'],m:pk},{id:'fight',d:pf.LEN,pal:[.3,0,0,.9],floor:'torn',far:.8,env:'all',cast:['veha','hemant','khacha'],m:pf},{id:'all',d:20,pal:[.12,0,0,1],env:'all',cast:['veha','hemant','khacha'],m:pa}];
 let at=0;for(const c of CH){c.t0=at;at+=c.d;c.fx=c.m.make(scene,low);if(c.fx.poses)for(const k of c.cast)c.fx.poses(rigs[k],k);await rest()}const END=at;step(60);await rest();
 {const o=(i,L)=>L.map(([t,...q])=>[CH[i].t0+t,...q]);sound.cues([...o(0,[[2.3,'drop',0],[2.75,'drop',1],[3.2,'drop',2]]),...o(1,[[1.7,'gather'],[4.2,'gather'],[6.4,'wings'],[8.6,'chime'],[10.2,'wings'],[10.9,'rise',1.2],[pv.IM,'boom'],[pv.IM+.05,'splash'],[13.4,'chime']]),...o(2,[[1.5,'rise',1.2],[ph.ST,'freeze'],[4.2,'freeze'],[ph.OP,'bloom'],[8,'chime'],[ph.SH-.7,'rise',.6],[ph.SH,'shatter'],[12.6,'chime']]),...o(3,[[1.3,'fire'],...pk.HITS.map(t=>[t,'hit']),[5,'fire'],[pk.EB,'rise',1.6],[8.6,'roar'],[pk.GO,'step'],[10.5,'step'],[10.85,'step'],[11.2,'step'],[11.5,'step'],[11.8,'step'],[pk.IK,'boom'],[pk.IK+.1,'fire'],[13.6,'fire']]),...o(4,pf.CUES),...o(5,[[1.9,'gather'],[3.4,'meet'],[7.1,'rise',1],[pa.NV,'nova'],[11,'chime'],[15,'chime']])])}
 const CAM={
@@ -56,7 +56,7 @@ function show(t,dt,jump){
   if(c!==cur){for(const q of CH)if(q!==c)q.fx.hide?.();for(const q of CH)if(q!==c)for(const m of q.fx.all??=q.fx.list())m.visible=false;cur=c;jump=true;for(const k in rigs)rigs[k].show(c.cast.includes(k));scene.environment=W.envs[c.env??'all'];W.place(c.pal,c.floor);title(c)}
   W.aurora(jump);W.clear();W.ripples([]);lu.sh.value.w=0;lu.zb.value=0;lu.wh.value.w=0;shake=0;lu.t.value=t;
   // camera
-  const k=path(CAM[c.id],u),as=cam.aspect,far=as<1.6?(1.6/as)**.62:1;tg.set(k[3],k[4],k[5]);pos.set(k[0],k[1],k[2]).sub(tg);const a=1-Math.exp(-clockD*9);eye.y=lerp(eye.y,eye.yaw,a);eye.p=lerp(eye.p,eye.pitch,a);eye.z=lerp(eye.z,eye.zoom,a);
+  const k=path(CAM[c.id],u),as=cam.aspect,far=as<1.6?(1.6/as)**(c.far??.62):1;tg.set(k[3],k[4],k[5]);pos.set(k[0],k[1],k[2]).sub(tg);const a=1-Math.exp(-clockD*9);eye.y=lerp(eye.y,eye.yaw,a);eye.p=lerp(eye.p,eye.pitch,a);eye.z=lerp(eye.z,eye.zoom,a);
   let r=pos.length()*far*eye.z,az=Math.atan2(pos.x,pos.z)+eye.y,el=clamp(Math.asin(clamp(pos.y/pos.length(),-1,1))+eye.p,-1.3,1.45);pos.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(r).add(tg);if(pos.y<.5)pos.y=.5;
   cam.fov=k[6];cam.position.copy(pos);cam.lookAt(tg);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   for(const q of c.cast){const g=c.fx.roots?.[q]??c.fx.root;g?.(rigs[q].root,u,q);cast(q,c.fx.cast?.[q]??c.fx.clips,u,dt,jump)}
