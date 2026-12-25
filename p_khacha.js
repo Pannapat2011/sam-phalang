@@ -5,15 +5,15 @@ import {Q,seeds,swarm,pieces,ribbons,form,flare,shell,mist} from './vfx.js';
 export const HITS=[2.7,3.5,4.45],EB=6.7,GO=10.1,IK=12.1,XZ=19; // blows, the elephant appears, charges, lands
 export const CAM=[[0,-4.6,1.4,9.4,0,5,0,36],[2.4,4,1.8,14,0,4.9,.4,38],[3.4,9,2.6,13.5,0,5,1,39],[4.7,-7,2,16.5,0,5.6,.6,40],[6.4,-9,3,22,0,6.8,-2,42],[8,-5,3.4,36,0,11,-8,45],[9.6,3,2.6,37,0,11.4,-10,45],[10.9,17,3.6,40,0,9.6,-1,46],[12.1,20,6,47,0,7.4,13,47],[13.2,15,8,56,0,9.6,14,46],[15.2,3,4.4,55,0,8,8,43],[18,-2,2.4,40,0,7.6,4,40]];
 const EZj=t=>-15+34*ss(GO,IK+.15,t)**1.25;
-const FN=`const float EB=${EB.toFixed(2)},GO=${GO.toFixed(2)},IK=${IK.toFixed(2)},XZ=${XZ.toFixed(1)};
-float EZ(float t){return -15.+34.*pow(ez(GO,IK+.15,t),1.25);}
-vec3 EL(vec3 a,vec3 b,vec4 g,float t){float up=ez(8.2,8.9,t)*(1.-.55*ez(GO,GO+.5,t));vec3 p=mix(a,b,up);float run=ez(GO-.1,GO+.4,t),ph=(t-GO)*11.;
+const f2=x=>x.toFixed(2);export const gait=(EB,GO,IK,XZ,A,B,U)=>`const float EB=${f2(EB)},GO=${f2(GO)},IK=${f2(IK)},XZ=${f2(XZ)};
+float EZ(float t){return ${f2(A)}+${f2(B)}*pow(ez(GO,IK+.15,t),1.25);}
+vec3 EL(vec3 a,vec3 b,vec4 g,float t){float up=ez(${f2(U)},${f2(U+.7)},t)*(1.-.55*ez(GO,GO+.5,t));vec3 p=mix(a,b,up);float run=ez(GO-.1,GO+.4,t),ph=(t-GO)*11.;
  if(g.x>1.5){float l=clamp((g.z-p.y)/7.6,0.,1.);float w=sin(ph+g.y)*.62*run;vec2 q=rot(w)*vec2(g.z-p.y,p.z-g.w);p.y=g.z-q.x;p.z=g.w+q.y;p.y+=max(0.,cos(ph+g.y))*1.7*run*l;p.z-=max(0.,cos(ph+g.y))*1.2*run*l;}
  else if(g.x>.5){float w=-.3*up*(1.-run)+sin(ph*2.)*.05*run+sin(t*1.7)*.02;vec2 q=vec2(p.y-12.,p.z-3.6);q=rot(w)*q;p.y=12.+q.x;p.z=3.6+q.y;}
  else p.y+=sin(t*2.)*.06*(1.-smoothstep(0.,4.,abs(p.z)));
- p.y+=abs(sin(ph*.5))*1.1*run;p*=1.1;p.z+=EZ(t);return p;}`;
+ p.y+=abs(sin(ph*.5))*1.1*run;p*=1.1;p.z+=EZ(t);return p;}`;const FN=gait(EB,GO,IK,XZ,-15,34,8.2);
 /* the elephant: every part carries a second position (trunk and head raised) and how it moves */
-function elephant(){
+export function elephant(){
   const out=[],tag=(g,kind,ph=0,hy=0,hz=0,b)=>{if(g.index)g=g.toNonIndexed();for(const k of Object.keys(g.attributes))if(!['position','normal','b'].includes(k))g.deleteAttribute(k);const n=g.attributes.position.count,q=new Float32Array(n*4);for(let i=0;i<n;i++)q.set([kind,ph,hy,hz],i*4);g.setAttribute('g',new T.BufferAttribute(q,4));if(!g.attributes.b)g.setAttribute('b',g.attributes.position.clone());out.push(g)};
   const ball=(x,y,z,a,b,c,s=22)=>{const g=new T.SphereGeometry(1,s,Math.round(s*.7));g.scale(a,b,c);g.translate(x,y,z);g.computeVertexNormals();return g};
   // body: a lofted barrel with a high shoulder and a sloping rump

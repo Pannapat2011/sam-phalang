@@ -55,7 +55,7 @@ export function flare(scene,order=9){
   m.set=(x,y,z,s,k,c,st=1)=>{m.visible=k>.002;m.u.p.value.set(x,y,z);m.u.z.value=s;m.u.k.value=k;if(c)m.u.col.value.setRGB(...c);m.u.st.value=st};return m;
 }
 /* an expanding skin of light */
-export const shell=(scene,col,order=7)=>{const m=form(scene,new T.IcosahedronGeometry(1,5),{U:{p:{value:v3()},z:{value:1},k:{value:0},col:{value:new T.Color(...col)}},order,vert:'uniform vec3 p;uniform float z;void main(){nn=normalize(position);wp=p+position*z;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
+export const shell=(scene,col,order=7,fine=5)=>{const m=form(scene,new T.IcosahedronGeometry(1,fine),{U:{p:{value:v3()},z:{value:1},k:{value:0},col:{value:new T.Color(...col)}},order,vert:'uniform vec3 p;uniform float z;void main(){nn=normalize(position);wp=p+position*z;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}',
   frag:'uniform float k;uniform vec3 col;void main(){float f=1.-abs(dot(normalize(cameraPosition-wp),nn));float n=texture2D(tN,nn.xy*1.3+t*.05).r;gl_FragColor=vec4(col*k*(pow(f,3.5)*1.6+pow(f,9.)*3.)*(.5+n)*smoothstep(-.05,.6,wp.y),1.);}'});m.set=(x,y,z,s,k)=>{m.visible=k>.002;m.u.p.value.set(x,y,z);m.u.z.value=s;m.u.k.value=k};return m};
 /* soft banks of mist lying on the ground */
 export const mist=(scene,{n,body,col,U={},order=4,blend=T.NormalBlending,head=''})=>swarm(scene,{n,U:{col:{value:new T.Color(...col)},...U},head,body,blend,order,frag:'uniform vec3 col;void main(){float r=length(v);if(r>1.)discard;float a=texture2D(tN,v*.22+sd.xy+vec2(T*.012,0.)).r*.65+texture2D(tN,v*.5+sd.zw-vec2(T*.02,0.)).g*.35;a=smoothstep(.32,.95,a+(1.-r)*.45)*pow(1.-r,1.2);gl_FragColor=vec4(c.rgb*col,a*c.a);}'});

@@ -1,7 +1,7 @@
 // Everything heard is made on the spot: a slow chord, wind, an echoing hall and the powers themselves.
 let A=null,out,hall,pad=[],lp,wind,wf,nb,on=false,go=true,last=0,cues=[],chord='';
-const CHORD={open:[73.4,110,146.8,220,293.7],veha:[61.7,92.5,146.8,220,277.2],hemant:[82.4,123.5,196,293.7,370],khacha:[55,82.4,110,130.8,164.8],all:[73.4,110,185,220,329.6]};
-const PADV={open:.5,veha:.6,hemant:.55,khacha:.72,all:.85};
+const CHORD={open:[73.4,110,146.8,220,293.7],veha:[61.7,92.5,146.8,220,277.2],hemant:[82.4,123.5,196,293.7,370],khacha:[55,82.4,110,130.8,164.8],all:[73.4,110,185,220,329.6],fight:[55,82.4,116.5,164.8,246.9]};
+const PADV={open:.5,veha:.6,hemant:.55,khacha:.72,all:.85,fight:.8};
 function boot(){A=new(window.AudioContext||window.webkitAudioContext)();out=A.createGain();out.gain.value=0;const c=A.createDynamicsCompressor();out.connect(c);c.connect(A.destination);nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   hall=A.createConvolver();const ir=A.createBuffer(2,A.sampleRate*3.2,A.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*(1-i/q.length)**3.2}hall.buffer=ir;const hg=A.createGain();hg.gain.value=.55;hall.connect(hg);hg.connect(out);
   lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;lp.Q.value=.6;const pg=A.createGain();pg.gain.value=.5;lp.connect(pg);pg.connect(out);pg.connect(hall);
@@ -27,6 +27,14 @@ const FX={
   fire(){air(500,1100,.5,.36,2.6,'lowpass',.8,0,.4)},
   roar(){const t=A.currentTime,g=A.createGain(),f=A.createBiquadFilter();f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(1500,t+.35);f.frequency.linearRampToValueAtTime(800,t+1.5);env(g,t,.12,.34,1.5);f.connect(g);send(g,.9);for(const k of[1,1.007,1.5]){const o=A.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(290*k,t);o.frequency.linearRampToValueAtTime(560*k,t+.3);o.frequency.linearRampToValueAtTime(500*k,t+.9);o.frequency.exponentialRampToValueAtTime(230*k,t+1.6);const v=A.createOscillator(),vg=A.createGain();v.frequency.value=31;vg.gain.value=22;v.connect(vg);vg.connect(o.frequency);v.start(t);v.stop(t+1.8);o.connect(f);o.start(t);o.stop(t+1.8)}tone(74,40,.6,1.2,'sawtooth',.05,0,.6)},
   step(){tone(92,30,.8,.34);air(420,80,.7,.5,.26,'lowpass',.002,0,.4)},
+  drum(v=1){tone(98*(v>1?.8:1),38,.62*Math.min(1,v),.36,'sine',.002,0,.35);air(900,160,.8,.24*v,.09,'lowpass',.001,0,.3)},
+  tick(){air(5200,3800,2,.1,.05,'bandpass',.001,0,.2)},
+  swing(){air(500,3400,1.1,.34,.13,'bandpass',.05,0,.3)},
+  clash(v=1){for(const[f,g]of[[523,.2],[1187,.17],[1963,.13],[2741,.1],[3917,.07]])tone(f*R(.97,1.03),f*.985,g*v,R(.35,.9),'triangle',.001,0,.8);tone(170,44,.6*v,.2);air(6800,1800,.8,.36*v,.16,'bandpass',.001,0,.6)},
+  breath(){air(1900,2600,.8,.32,1.2,'bandpass',.12,0,.4);air(420,300,.6,.5,1.25,'lowpass',.12,0,.4)},
+  rain(){for(let i=0;i<26;i++)air(R(2600,5200),R(900,1600),1.5,.1,.08,'bandpass',.002,.25+i*.036,.4)},
+  bird(){[1318.5,1760,1480].forEach((f,i)=>tone(f*.72,f*1.25,.14,.32,'sawtooth',.05,i*.13,1.1));FX.wings()},
+  hiss(){air(700,2500,1.2,.42,1,'bandpass',.12,0,.8);tone(86,52,.4,1.1,'sawtooth',.08,0,.7)},
   meet(){tone(73.4,293.7,.12,3.4,'sawtooth',2.6,0,.9);air(300,3000,.6,.2,.4,'bandpass',4,0,.7)},
   nova(){FX.boom();tone(48,20,1,3.4,'sine',.01,.02,.7);[146.8,220,293.7,370,440,587.3].forEach((f,i)=>tone(f,f,.13,6,'triangle',.35,.2+i*.05,1.4))}
 };
@@ -35,6 +43,6 @@ export const sound={
   run(p){go=p;if(A&&on)out.gain.setTargetAtTime(p?.8:0,A.currentTime,.08)},
   toggle(f,p){if(!A)try{boot()}catch{return false}on=!on;go=p;last=f;A.resume?.();out.gain.setTargetAtTime(on&&p?.8:0,A.currentTime,.15);return on},
   tick(f,rate,ch,u){if(!on||!A){last=f;return}const t=A.currentTime;if(ch!==chord){chord=ch;pad.forEach((o,i)=>o.forEach(q=>q.frequency.setTargetAtTime(CHORD[ch][i],t,.5)))}
-    const w=ch==='veha'?.08+.2*Math.max(0,Math.min(1,(u-1.8)/3))*(u<12?1:.4):ch==='hemant'?.05:ch==='khacha'?.07:.04;wind.gain.setTargetAtTime(w*(.3+.7*rate),t,.2);wf.frequency.setTargetAtTime((ch==='khacha'?240:ch==='hemant'?900:480)+160*Math.sin(f*1.3)+(ch==='veha'?u*30:0),t,.2);lp.frequency.setTargetAtTime((260+900*PADV[ch]+240*Math.sin(f*.5))*(.35+.65*rate),t,.25);
+    const w=ch==='veha'?.08+.2*Math.max(0,Math.min(1,(u-1.8)/3))*(u<12?1:.4):ch==='hemant'?.05:ch==='khacha'||ch==='fight'?.07:.04;wind.gain.setTargetAtTime(w*(.3+.7*rate),t,.2);wf.frequency.setTargetAtTime((ch==='khacha'?240:ch==='hemant'?900:480)+160*Math.sin(f*1.3)+(ch==='veha'?u*30:0),t,.2);lp.frequency.setTargetAtTime((260+900*PADV[ch]+240*Math.sin(f*.5))*(.35+.65*rate),t,.25);
     if(f>last&&f-last<.6&&go)for(const[c,n,a]of cues)if(c>last&&c<=f)try{FX[n](a)}catch{}last=f}
 };

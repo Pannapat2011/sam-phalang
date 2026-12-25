@@ -106,11 +106,11 @@ export function makeWorld(R,scene,low){
   const z4=n=>Array.from({length:n},()=>new T.Vector4(0,0,-99,0)),zc=n=>Array.from({length:n},()=>new T.Color(0,0,0));
   const gr=new Reflector(new T.CircleGeometry(260,72),{textureWidth:low?384:896,textureHeight:low?384:896,clipBias:.002,multisample:0,shader:{name:'Ground',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null}},vertexShader:'uniform mat4 textureMatrix;varying vec4 u;varying vec3 w;void main(){u=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:GRF}});
   const gu=gr.material.uniforms;Object.assign(gu,{tN:G.tN,T:time,hz:G.hz,pal:G.pal,rip:{value:z4(8)},ripC:{value:zc(8)},glo:{value:z4(4)},gloC:{value:zc(4)},ice:{value:new T.Vector4()},lav:{value:new T.Vector4()}});gr.rotation.x=-Math.PI/2;gr.renderOrder=-5;scene.add(gr);
-  const grM=def=>{const q=gr.material,m=new T.ShaderMaterial({vertexShader:q.vertexShader,fragmentShader:q.fragmentShader,defines:def});m.uniforms=gu;return m},floors={water:gr.material,ice:grM({ICY:1}),lava:grM({MOLTEN:1})};let odd=0;
+  const grM=def=>{const q=gr.material,m=new T.ShaderMaterial({vertexShader:q.vertexShader,fragmentShader:q.fragmentShader,defines:def});m.uniforms=gu;return m},floors={water:gr.material,ice:grM({ICY:1}),lava:grM({MOLTEN:1}),torn:grM({ICY:1,MOLTEN:1})};let odd=0;
   const HZ=[[.006,.026,.034],[.028,.058,.12],[.12,.03,.01],[.012,.018,.036]];
   const W={half:false,envs,sun,rimA,rimB,pts,gu,sku,gr,sky,skies,floors,
     aurora(now){if(G.pal.value.x+G.pal.value.w<=0||(!now&&odd++%3))return;const q=R.getRenderTarget();R.setRenderTarget(art);quad.render(R);R.setRenderTarget(q)},
-    place(p){sky.material=p[1]?skies.frost:p[2]?skies.ember:p[3]?skies.stars:skies.storm;gr.material=p[1]?floors.ice:p[2]?floors.lava:floors.water;G.pal.value.set(...p);const c=[0,1,2].map(i=>HZ.reduce((a,h,k)=>a+h[i]*p[k],0));G.hz.value.setRGB(...c)},
+    place(p,fl){sky.material=p[1]?skies.frost:p[2]?skies.ember:p[3]?skies.stars:skies.storm;gr.material=fl?floors[fl]:p[1]?floors.ice:p[2]?floors.lava:floors.water;G.pal.value.set(...p);const c=[0,1,2].map(i=>HZ.reduce((a,h,k)=>a+h[i]*p[k],0));G.hz.value.setRGB(...c)},
     ripples(L){L.forEach?.((q,i)=>0);for(let i=0;i<8;i++){const q=L[i];if(q){gu.rip.value[i].set(q[0],q[1],q[2],q[3]);gu.ripC.value[i].setRGB(...q[4])}else gu.rip.value[i].w=0}},
     glow(i,x,z,r,k,c){gu.glo.value[i].set(x,z,r,k);gu.gloC.value[i].setRGB(...c)},
     light(i,x,y,z,k,c){pts[i].position.set(x,y,z);pts[i].intensity=k;pts[i].color.setRGB(...c)},

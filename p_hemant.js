@@ -4,7 +4,7 @@ import {ss,bell} from './world.js';
 import {Q,seeds,swarm,pieces,ribbons,form,flare,shell,mist} from './vfx.js';
 export const ST=2.9,OP=5.7,SH=10.6; // stab, bloom, shatter
 export const CAM=[[0,5.6,1.3,8.2,.3,5,0,36],[2.2,3,1.6,12.5,0,4.6,0,38],[2.9,2,1.6,14,0,3.6,0,39],[4.4,-9,4,20,0,6,0,43],[5.7,-15,7,21,0,8,0,46],[7.2,-10,10,27,0,8.6,0,47],[8.6,12,11,27,0,7,0,46],[10.2,26,12,10,0,7,0,46],[10.7,26,11,7,0,7.4,0,46],[12.4,21,6,-9,0,7,0,44],[14.4,16,3.4,12,0,5.4,0,41],[17.6,5,2,14,0,4.6,0,36]];
-const ICE=`vec3 env(vec3 d){d=normalize(d);float h=d.y*.5+.5;vec3 c=mix(vec3(.004,.016,.05),vec3(.03,.12,.34),h*h);c+=vec3(.75,.95,1.3)*pow(max(0.,dot(d,normalize(vec3(-.34,.4,-.87)))),36.)*2.8;float a=atan(d.x,d.z);
+export const ICE=`vec3 env(vec3 d){d=normalize(d);float h=d.y*.5+.5;vec3 c=mix(vec3(.004,.016,.05),vec3(.03,.12,.34),h*h);c+=vec3(.75,.95,1.3)*pow(max(0.,dot(d,normalize(vec3(-.34,.4,-.87)))),36.)*2.8;float a=atan(d.x,d.z);
  c+=vec3(.25,.65,1.2)*smoothstep(.9,1.,sin(a*3.+1.+d.y))*smoothstep(-.3,.5,d.y)*1.5;c+=vec3(.65,.35,1.15)*smoothstep(.94,1.,sin(a*2.-.6+d.y*2.5))*.9;c+=vec3(.9,1.05,1.3)*pow(max(0.,dot(d,normalize(vec3(.6,.55,.58)))),60.)*2.2;return c;}
 vec3 ice(vec3 wp,vec3 lp,vec4 sd,float glow){vec3 x=dFdx(wp),y=dFdy(wp);vec3 N=cross(x,y);N=length(N)>0.?normalize(N):vec3(0.,1.,0.);vec3 V=normalize(cameraPosition-wp);float nv=dot(N,V);if(nv<0.){N=-N;nv=-nv;}
  float cr=texture2D(tN,lp.xy*vec2(.16,.3)+sd.xy).b,cl=texture2D(tN,lp.xz*vec2(.5,1.6)+sd.zw).r;N=normalize(N+(vec3(cl,texture2D(tN,lp.xy*1.3+sd.yz).r,cl)-.5)*.2);

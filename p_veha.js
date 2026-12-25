@@ -8,7 +8,7 @@ float VY(float t){if(t>IM)return 0.;float a=ez(6.,7.6,t)*2.4+sin(t*1.7)*.16*ez(6
 float FL(float t){return .045*sin(t*2.3)*ez(7.6,8.6,t)+.3*ez(9.5,10.15,t)-.85*ez(10.15,10.7,t)+.55*ez(10.8,11.5,t);}
 vec3 WG(vec3 q,float t){float g=sign(q.x),a=FL(t)*(.3+.7*abs(q.x)/20.)*g;q.y-=6.;q.xy=rot(-a)*q.xy;q.y+=6.;q.z-=abs(q.x)*.16*(.5+.5*FL(t));q.y+=VY(t);return q;}`;
 export const VYj=t=>{if(t>IM)return 0;const a=ss(6,7.6,t)*2.4+Math.sin(t*1.7)*.16*ss(6,7,t)*(1-ss(10,10.4,t))+ss(10.2,11.6,t)*20;return t>11.8?a*(1-((t-11.8)/.4)**2):a};
-const FEATHER=`void main(){float x=vu.x,y=(vu.y-.5)*2.;float w=pow(max(1e-4,sin(3.1416*pow(clamp(x,1e-4,1.),.62))),.75)*(1.-.25*x);float e=abs(y)/max(w,.02);if(e>1.)discard;
+export const FEATHER=`void main(){float x=vu.x,y=(vu.y-.5)*2.;float w=pow(max(1e-4,sin(3.1416*pow(clamp(x,1e-4,1.),.62))),.75)*(1.-.25*x);float e=abs(y)/max(w,.02);if(e>1.)discard;
  float b=.55+.45*sin((x*1.1-abs(y)*.34)*92.);float nt=smoothstep(.02,.0,abs(x-.62-abs(y)*.2)-.004)*step(.35,abs(y));float sp=exp(-y*y*420.)*(1.-x*.7);float a=(1.-pow(e,5.))*(.34+.3*b)*(1.-nt*.8);a*=smoothstep(0.,.06,x);
  float ri=pow(e,7.)*.8;vec3 k=c.rgb*(a+ri*.7)+(c.rgb*.5+.5)*sp*1.5;gl_FragColor=vec4(k*c.a,1.);}`;
 export function make(scene,low){

@@ -7,7 +7,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {makeWorld,makeLens,G,ss} from './world.js';
 import {Q,thin} from './vfx.js';
 import {makeVeha} from './veha.js';import {makeHemant} from './hemant.js';import {makeKhacha} from './khacha.js';
-import * as pv from './p_veha.js';import * as ph from './p_hemant.js';import * as pk from './p_khacha.js';import * as pa from './p_all.js';
+import * as pv from './p_veha.js';import * as ph from './p_hemant.js';import * as pk from './p_khacha.js';import * as pf from './p_fight.js';import * as pa from './p_all.js';
 import {sound} from './sound.js';
 
 const $=i=>document.getElementById(i),low=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<1100;Q.k=low?.5:1;
@@ -18,13 +18,13 @@ const mute=new Proxy({},{get:()=>()=>{}}),rigs={};
 for(const[k,f]of[['veha',makeVeha],['hemant',makeHemant],['khacha',makeKhacha]]){rigs[k]=f(scene,mute);rigs[k].root.scale.x=1;rigs[k].flip(false);step(15+Object.keys(rigs).length*12);await rest()}
 
 /* ---------- chapters ---------- */
-const CH=[{id:'open',d:6.4,pal:[.2,0,0,.85],cast:[],m:pa.open},{id:'veha',d:17,pal:[1,0,0,0],env:'veha',cast:['veha'],m:pv},{id:'hemant',d:17.6,pal:[0,1,0,0],env:'hemant',cast:['hemant'],m:ph},{id:'khacha',d:18,pal:[0,0,1,0],env:'khacha',cast:['khacha'],m:pk},{id:'all',d:20,pal:[.12,0,0,1],env:'all',cast:['veha','hemant','khacha'],m:pa}];
+const CH=[{id:'open',d:6.4,pal:[.2,0,0,.85],cast:[],m:pa.open},{id:'veha',d:17,pal:[1,0,0,0],env:'veha',cast:['veha'],m:pv},{id:'hemant',d:17.6,pal:[0,1,0,0],env:'hemant',cast:['hemant'],m:ph},{id:'khacha',d:18,pal:[0,0,1,0],env:'khacha',cast:['khacha'],m:pk},{id:'fight',d:pf.LEN,pal:[.3,0,0,.9],floor:'torn',env:'all',cast:['veha','hemant','khacha'],m:pf},{id:'all',d:20,pal:[.12,0,0,1],env:'all',cast:['veha','hemant','khacha'],m:pa}];
 let at=0;for(const c of CH){c.t0=at;at+=c.d;c.fx=c.m.make(scene,low);if(c.fx.poses)for(const k of c.cast)c.fx.poses(rigs[k],k);await rest()}const END=at;step(60);await rest();
-{const o=(i,L)=>L.map(([t,...q])=>[CH[i].t0+t,...q]);sound.cues([...o(0,[[2.3,'drop',0],[2.75,'drop',1],[3.2,'drop',2]]),...o(1,[[1.7,'gather'],[4.2,'gather'],[6.4,'wings'],[8.6,'chime'],[10.2,'wings'],[10.9,'rise',1.2],[pv.IM,'boom'],[pv.IM+.05,'splash'],[13.4,'chime']]),...o(2,[[1.5,'rise',1.2],[ph.ST,'freeze'],[4.2,'freeze'],[ph.OP,'bloom'],[8,'chime'],[ph.SH-.7,'rise',.6],[ph.SH,'shatter'],[12.6,'chime']]),...o(3,[[1.3,'fire'],...pk.HITS.map(t=>[t,'hit']),[5,'fire'],[pk.EB,'rise',1.6],[8.6,'roar'],[pk.GO,'step'],[10.5,'step'],[10.85,'step'],[11.2,'step'],[11.5,'step'],[11.8,'step'],[pk.IK,'boom'],[pk.IK+.1,'fire'],[13.6,'fire']]),...o(4,[[1.9,'gather'],[3.4,'meet'],[7.1,'rise',1],[pa.NV,'nova'],[11,'chime'],[15,'chime']])])}
+{const o=(i,L)=>L.map(([t,...q])=>[CH[i].t0+t,...q]);sound.cues([...o(0,[[2.3,'drop',0],[2.75,'drop',1],[3.2,'drop',2]]),...o(1,[[1.7,'gather'],[4.2,'gather'],[6.4,'wings'],[8.6,'chime'],[10.2,'wings'],[10.9,'rise',1.2],[pv.IM,'boom'],[pv.IM+.05,'splash'],[13.4,'chime']]),...o(2,[[1.5,'rise',1.2],[ph.ST,'freeze'],[4.2,'freeze'],[ph.OP,'bloom'],[8,'chime'],[ph.SH-.7,'rise',.6],[ph.SH,'shatter'],[12.6,'chime']]),...o(3,[[1.3,'fire'],...pk.HITS.map(t=>[t,'hit']),[5,'fire'],[pk.EB,'rise',1.6],[8.6,'roar'],[pk.GO,'step'],[10.5,'step'],[10.85,'step'],[11.2,'step'],[11.5,'step'],[11.8,'step'],[pk.IK,'boom'],[pk.IK+.1,'fire'],[13.6,'fire']]),...o(4,pf.CUES),...o(5,[[1.9,'gather'],[3.4,'meet'],[7.1,'rise',1],[pa.NV,'nova'],[11,'chime'],[15,'chime']])])}
 const CAM={
   open:[[0,0,2.2,26,0,9,-10,44],[3.2,-1,2,22,0,5,-8,44],[6.4,1,3,16,0,4,-6,40]],
   veha:[[0,-6.4,1.1,8.6,0,5,0,36],[2.2,-2.4,1.5,13.4,0,4.8,0,37],[5.6,7,2.4,20,0,6.4,0,41],[7,3.5,2.8,29,0,9.4,0,45],[8.8,-3,5,50,0,8,-2,47],[10.2,-8,5,51,0,9,-2,47],[11.5,-3,7,50,0,15,-2,48],[12.2,0,5,42,0,7.5,0,47],[13.1,3,4.4,35,0,6.2,0,45],[15,8,2.8,22,0,5,0,39],[17,9.4,2.4,15.5,0,4.7,0,35]],
-  hemant:[[0,5,1.2,9,0,5,0,36],[17.6,5,4,20,0,5,0,40]],khacha:[[0,5,1.2,9,0,5,0,36],[18,5,4,20,0,5,0,40]],all:[[0,0,3,24,0,6,0,40],[20,0,3,30,0,12,0,46]],...ph.CAM&&{hemant:ph.CAM},...pk.CAM&&{khacha:pk.CAM},...pa.CAM&&{all:pa.CAM},...pa.open.CAM&&{open:pa.open.CAM}};
+  hemant:[[0,5,1.2,9,0,5,0,36],[17.6,5,4,20,0,5,0,40]],khacha:[[0,5,1.2,9,0,5,0,36],[18,5,4,20,0,5,0,40]],all:[[0,0,3,24,0,6,0,40],[20,0,3,30,0,12,0,46]],...ph.CAM&&{hemant:ph.CAM},...pk.CAM&&{khacha:pk.CAM},fight:pf.CAM,...pa.CAM&&{all:pa.CAM},...pa.open.CAM&&{open:pa.open.CAM}};
 /* smooth path through the keys; two keys at the same moment make a cut */
 function path(K,u){let i=0;while(i<K.length-2&&u>=K[i+1][0])i++;const a=K[i],b=K[i+1],h=b[0]-a[0];if(h<=0||u>=b[0])return b.slice(1);if(u<=a[0])return a.slice(1);const p=K[i-1],n=K[i+2],s=(u-a[0])/h,s2=s*s,s3=s2*s,cutA=!p||p[0]===a[0],cutB=!n||n[0]===b[0];
   return a.slice(1).map((v,j)=>{const w=b[j+1],d=(w-v)/h,ma=cutA?d*.6:(w-p[j+1])/(b[0]-p[0]),mb=cutB?d*.6:(n[j+1]-v)/(n[0]-a[0]);return(2*s3-3*s2+1)*v+(s3-2*s2+s)*h*ma+(3*s2-2*s3)*w+(s3-s2)*h*mb})}
@@ -53,7 +53,7 @@ const F={at(L,c,u){W.ripples(L.filter(q=>q[0]<=u&&u-q[0]<9).slice(-8).map(q=>[q[
 function cast(k,L,u,dt,jump){const r=rigs[k];let i=0;while(i<L.length-1&&u>=L[i+1][0])i++;if(jump||r.cue!==i||r.ch!==cur.id){r.cue=i;r.ch=cur.id;const e=u-L[i][0];if(jump&&i)r.play(L[i-1][1],1.4);r.play(L[i][1]);if(jump){for(let s=Math.min(e,3);s>0;s-=.05)r.update(Math.min(.05,s));return}}if(dt>0)r.update(dt)}
 function show(t,dt,jump){
   const c=CH.findLast(q=>t>=q.t0)??CH[0],u=t-c.t0;now=t;G.T.value=t;
-  if(c!==cur){for(const q of CH)if(q!==c)q.fx.hide?.();for(const q of CH)if(q!==c)for(const m of q.fx.all??=q.fx.list())m.visible=false;cur=c;jump=true;for(const k in rigs)rigs[k].show(c.cast.includes(k));scene.environment=W.envs[c.env??'all'];W.place(c.pal);title(c)}
+  if(c!==cur){for(const q of CH)if(q!==c)q.fx.hide?.();for(const q of CH)if(q!==c)for(const m of q.fx.all??=q.fx.list())m.visible=false;cur=c;jump=true;for(const k in rigs)rigs[k].show(c.cast.includes(k));scene.environment=W.envs[c.env??'all'];W.place(c.pal,c.floor);title(c)}
   W.aurora(jump);W.clear();W.ripples([]);lu.sh.value.w=0;lu.zb.value=0;lu.wh.value.w=0;shake=0;lu.t.value=t;
   // camera
   const k=path(CAM[c.id],u),as=cam.aspect,far=as<1.6?(1.6/as)**.62:1;tg.set(k[3],k[4],k[5]);pos.set(k[0],k[1],k[2]).sub(tg);const a=1-Math.exp(-clockD*9);eye.y=lerp(eye.y,eye.yaw,a);eye.p=lerp(eye.p,eye.pitch,a);eye.z=lerp(eye.z,eye.zoom,a);
@@ -67,7 +67,7 @@ function show(t,dt,jump){
 const draw=()=>comp.render();
 
 /* ---------- words on screen ---------- */
-const NAMES={open:['สามพลัง','เวหา เหมันต์ คชา'],veha:['เวหา','พายุขนนกแสง'],hemant:['เหมันต์','ดอกไม้น้ำแข็ง'],khacha:['คชา','ช้างเพลิง'],all:['สามพลัง','เมื่อทุกพลังมาพบกัน']},TIN={open:[3.5,6],veha:[.7,4.6],hemant:[.7,4.6],khacha:[.7,4.6],all:[13.2,1e9]};
+const NAMES={open:['สามพลัง','เวหา เหมันต์ คชา'],veha:['เวหา','พายุขนนกแสง'],hemant:['เหมันต์','ดอกไม้น้ำแข็ง'],khacha:['คชา','ช้างเพลิง'],fight:['ต่อสู้','สามคน พร้อมกัน ไม่มีใครยอมใคร'],all:['สามพลัง','เมื่อทุกพลังมาพบกัน']},TIN={open:[3.5,6],veha:[.7,4.6],hemant:[.7,4.6],khacha:[.7,4.6],fight:[.4,3.1],all:[13.2,1e9]};
 function title(c){const[a,b]=NAMES[c.id];$('t1').textContent=a;$('t2').textContent=b;const e=$('title');e.style.transition='none';e.classList.remove('on');e.dataset.c=c.id;void e.offsetWidth;e.style.transition=''}
 const fmt=()=>{const c=cur,u=now-c.t0,[a,b]=TIN[c.id];$('title').classList.toggle('on',u>a&&u<b)};
 
@@ -81,9 +81,9 @@ $('seek').max=END;$('seek').oninput=()=>seek(+$('seek').value);for(const b of do
 $('snd').onclick=()=>{const on=sound.toggle(film,playing);$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'เสียงเปิด':'เปิดเสียง'};
 let clean=false;$('hide').onclick=()=>{clean=true;document.body.classList.add('quiet')};
 const awake=()=>{idle=0;document.body.classList.remove('quiet')};addEventListener('pointermove',e=>{if(!clean||e.pointerType!=='mouse')awake()});addEventListener('pointerdown',()=>{clean=false;awake()});
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;awake();const k=e.code;if(k==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}else if(k==='KeyS')$('slow').click();else if(k==='KeyH')$('hide').click();else if((k==='ArrowLeft'||k==='ArrowRight')&&e.target!==$('seek')){e.preventDefault();seek(film+(k==='ArrowLeft'?-2:2))}else if(/^Digit[1-4]$/.test(k))document.querySelectorAll('#chap button')[+k.at(-1)-1].click()});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;awake();const k=e.code;if(k==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}else if(k==='KeyS')$('slow').click();else if(k==='KeyH')$('hide').click();else if((k==='ArrowLeft'||k==='ArrowRight')&&e.target!==$('seek')){e.preventDefault();seek(film+(k==='ArrowLeft'?-2:2))}else if(/^Digit[1-5]$/.test(k))document.querySelectorAll('#chap button')[+k.at(-1)-1].click()});
 
-function tick(dt){clockD=dt;rate=lerp(rate,playing?(slow?.18:1):0,1-Math.exp(-dt*7));if(!playing&&rate<.004)rate=0;const d=dt*rate;film+=d;show(film,d,false);sound.tick(film,rate,cur.id,film-cur.t0);idle+=dt;if(idle>3.6&&playing&&film<END&&!document.querySelector('#ui :focus-visible'))document.body.classList.add('quiet');bar()}
+function tick(dt){clockD=dt;rate=lerp(rate,playing?(slow?.18:1):0,1-Math.exp(-dt*7));if(!playing&&rate<.004)rate=0;const d=dt*rate*(cur.m.pace?.(film-cur.t0)??1);film+=d;show(film,d,false);sound.tick(film,rate,cur.id,film-cur.t0);idle+=dt;if(idle>3.6&&playing&&film<END&&!document.querySelector('#ui :focus-visible'))document.body.classList.add('quiet');bar()}
 size();addEventListener('resize',()=>{size()});document.addEventListener('visibilitychange',()=>sound.run(!document.hidden&&playing));
 // draw every power once while the curtain is down, so nothing stutters later
 for(const c of CH){c.fx.all=c.fx.list();for(const m of c.fx.all)m.visible=true}
@@ -94,4 +94,4 @@ const bench=()=>{let w=0;for(const t of[CH[1].t0+5,CH[3].t0+9]){show(t,0,true);t
 {let l=0,was=1e9;for(;l<LV.length;l++){if(l)detail(l);const ms=bench();await rest();if(ms<[15,24,29,29,99][l])break;if(l>1&&ms>was*.88){l--;break}was=ms}l=Math.min(l,LV.length-1);if(l!==level)detail(l)} // stop where less detail no longer buys speed
 show(0,0,true);draw();$('load').hidden=true;$('ui').hidden=false;setPlay(true);turned();
 R.setAnimationLoop(n=>{const raw=(n-last)/1000||0;last=n;tick(Math.min(.1,raw));draw();if(!settled&&raw<.5&&++seen>30&&past.push(raw)>=90){const mid=past.sort((x,y)=>x-y)[45];past.length=seen=0;if(was&&mid>was*.88){detail(level-1);settled=true}else if(mid>.036&&level<LV.length-1){was=mid;detail(level+1)}else was=0}});
-step(100);window.film={marks,detail,get level(){return level},seek(t){film=t;clockD=0;show(t,0,true)},tick,draw,rigs,W,CH,END,eye,cam,R,scene,get t(){return film},stop(){R.setAnimationLoop(null)},info(){R.info.autoReset=false;R.info.reset();draw();return{calls:R.info.render.calls,tri:R.info.render.triangles}}};
+step(100);window.film={marks,detail,show:(t,d)=>{film=t;show(t,d,false)},get level(){return level},seek(t){film=t;clockD=0;show(t,0,true)},tick,draw,rigs,W,CH,END,eye,cam,R,scene,get t(){return film},stop(){R.setAnimationLoop(null)},info(){R.info.autoReset=false;R.info.reset();draw();return{calls:R.info.render.calls,tri:R.info.render.triangles}}};
