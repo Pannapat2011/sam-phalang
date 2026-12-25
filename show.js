@@ -12,14 +12,14 @@ import {sound} from './sound.js';
 
 const $=i=>document.getElementById(i),low=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<1100;Q.k=low?.5:1;
 const R=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!low;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,700),rest=()=>new Promise(r=>setTimeout(r));
-const W=makeWorld(R,scene,low);await rest();
+const step=(p,m)=>{$('msg').textContent='กำลังโหลด '+p+'%';marks[p]=Math.round(performance.now())},marks={},scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,700),rest=()=>new Promise(r=>setTimeout(r));
+step(5);await rest();const W=makeWorld(R,scene,low);step(15);await rest();
 const mute=new Proxy({},{get:()=>()=>{}}),rigs={};
-for(const[k,f]of[['veha',makeVeha],['hemant',makeHemant],['khacha',makeKhacha]]){rigs[k]=f(scene,mute);rigs[k].root.scale.x=1;rigs[k].flip(false);await rest()}
+for(const[k,f]of[['veha',makeVeha],['hemant',makeHemant],['khacha',makeKhacha]]){rigs[k]=f(scene,mute);rigs[k].root.scale.x=1;rigs[k].flip(false);step(15+Object.keys(rigs).length*12);await rest()}
 
 /* ---------- chapters ---------- */
 const CH=[{id:'open',d:6.4,pal:[.2,0,0,.85],cast:[],m:pa.open},{id:'veha',d:17,pal:[1,0,0,0],env:'veha',cast:['veha'],m:pv},{id:'hemant',d:17.6,pal:[0,1,0,0],env:'hemant',cast:['hemant'],m:ph},{id:'khacha',d:18,pal:[0,0,1,0],env:'khacha',cast:['khacha'],m:pk},{id:'all',d:20,pal:[.12,0,0,1],env:'all',cast:['veha','hemant','khacha'],m:pa}];
-let at=0;for(const c of CH){c.t0=at;at+=c.d;c.fx=c.m.make(scene,low);if(c.fx.poses)for(const k of c.cast)c.fx.poses(rigs[k],k);await rest()}const END=at;
+let at=0;for(const c of CH){c.t0=at;at+=c.d;c.fx=c.m.make(scene,low);if(c.fx.poses)for(const k of c.cast)c.fx.poses(rigs[k],k);await rest()}const END=at;step(60);await rest();
 {const o=(i,L)=>L.map(([t,...q])=>[CH[i].t0+t,...q]);sound.cues([...o(0,[[2.3,'drop',0],[2.75,'drop',1],[3.2,'drop',2]]),...o(1,[[1.7,'gather'],[4.2,'gather'],[6.4,'wings'],[8.6,'chime'],[10.2,'wings'],[10.9,'rise',1.2],[pv.IM,'boom'],[pv.IM+.05,'splash'],[13.4,'chime']]),...o(2,[[1.5,'rise',1.2],[ph.ST,'freeze'],[4.2,'freeze'],[ph.OP,'bloom'],[8,'chime'],[ph.SH-.7,'rise',.6],[ph.SH,'shatter'],[12.6,'chime']]),...o(3,[[1.3,'fire'],...pk.HITS.map(t=>[t,'hit']),[5,'fire'],[pk.EB,'rise',1.6],[8.6,'roar'],[pk.GO,'step'],[10.5,'step'],[10.85,'step'],[11.2,'step'],[11.5,'step'],[11.8,'step'],[pk.IK,'boom'],[pk.IK+.1,'fire'],[13.6,'fire']]),...o(4,[[1.9,'gather'],[3.4,'meet'],[7.1,'rise',1],[pa.NV,'nova'],[11,'chime'],[15,'chime']])])}
 const CAM={
   open:[[0,0,2.2,26,0,9,-10,44],[3.2,-1,2,22,0,5,-8,44],[6.4,1,3,16,0,4,-6,40]],
@@ -33,8 +33,8 @@ function path(K,u){let i=0;while(i<K.length-2&&u>=K[i+1][0])i++;const a=K[i],b=K
 const comp=new EffectComposer(R,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:low?0:4})),bloom=new UnrealBloomPass(new T.Vector2(4,4),.5,.6,.95),lens=makeLens(),lu=lens.uniforms;{const m=bloom.materialHighPassFilter;m.fragmentShader=m.fragmentShader.replace(/vec4 texel = texture2D\( tDiffuse, vUv \);/,'vec4 texel=texture2D(tDiffuse,vUv);texel.rgb=(texel.r+texel.g+texel.b<1e5)?clamp(texel.rgb,0.,9.):vec3(0.);')}comp.addPass(new RenderPass(scene,cam));comp.addPass(bloom);comp.addPass(new OutputPass());comp.addPass(lens);
 const MAX=Math.min(devicePixelRatio||1,low?1.5:2);let pr=MAX,level=0;
 /* four levels of detail. The device is timed on a heavy moment before the film starts, and again while it plays */
-const LV=[{s:low?0:4,m:low?384:896,sh:!low,p:MAX,n:1},{s:low?0:4,m:low?384:640,sh:false,p:Math.min(MAX,1.25),n:.85},{s:0,m:low?320:512,sh:false,p:Math.min(MAX,1),n:.65},{s:0,m:320,sh:false,p:Math.min(MAX,.78),n:.5},{s:0,m:256,sh:false,p:Math.min(MAX,.6),n:.4}];
-function detail(l){level=l;const q=LV[l];pr=q.p;thin(q.n);W.gr.getRenderTarget().setSize(q.m,q.m);if(R.shadowMap.enabled!==q.sh){R.shadowMap.enabled=q.sh;W.sun.castShadow=q.sh;scene.traverse(o=>{if(o.material?.lights!==false&&o.material)o.material.needsUpdate=true})}for(const t of[comp.renderTarget1,comp.renderTarget2])if(t.samples!==q.s){t.samples=q.s;t.dispose()}size()}
+const LV=[{s:low?0:4,m:low?384:896,sh:!low,p:MAX,n:1},{s:low?0:4,m:low?384:640,sh:false,p:Math.min(MAX,1.25),n:.85},{s:low?0:2,m:low?320:512,sh:false,p:Math.min(MAX,1),n:.7},{s:0,m:384,sh:false,p:Math.min(MAX,.8),n:.55,h:1},{s:0,m:256,sh:false,p:Math.min(MAX,.62),n:.4,h:1}];
+function detail(l){level=l;const q=LV[l];pr=q.p;W.half=!!q.h;thin(q.n);W.gr.getRenderTarget().setSize(q.m,q.m);if(R.shadowMap.enabled!==q.sh){R.shadowMap.enabled=q.sh;W.sun.castShadow=q.sh;scene.traverse(o=>{if(o.material?.lights!==false&&o.material)o.material.needsUpdate=true})}for(const t of[comp.renderTarget1,comp.renderTarget2])if(t.samples!==q.s){t.samples=q.s;t.dispose()}size()}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(pr);comp.setPixelRatio(pr);R.setSize(w,h,false);comp.setSize(w,h);cam.aspect=w/h;lu.as.value=w/h}
 
 /* ---------- looking around ---------- */
@@ -87,11 +87,11 @@ function tick(dt){clockD=dt;rate=lerp(rate,playing?(slow?.18:1):0,1-Math.exp(-dt
 size();addEventListener('resize',()=>{size()});document.addEventListener('visibilitychange',()=>sound.run(!document.hidden&&playing));
 // draw every power once while the curtain is down, so nothing stutters later
 for(const c of CH){c.fx.all=c.fx.list();for(const m of c.fx.all)m.visible=true}
-const extra=[...Object.values(W.skies),...Object.values(W.floors)].map(m=>{const o=new T.Mesh(W.sky.geometry,m);o.frustumCulled=false;scene.add(o);return o});try{await R.compileAsync(scene,cam)}catch{}for(const o of extra)scene.remove(o);
+const extra=[...Object.values(W.skies),...Object.values(W.floors)].map(m=>{const o=new T.Mesh(W.sky.geometry,m);o.frustumCulled=false;scene.add(o);return o});try{await R.compileAsync(scene,cam)}catch{}for(const o of extra)scene.remove(o);step(85);await rest();
 for(const c of CH)for(const m of c.fx.all)m.visible=false;
 const gl=R.getContext(),px=new Uint8Array(4),timed=()=>{draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};
 const bench=()=>{let w=0;for(const t of[CH[1].t0+5,CH[3].t0+9]){show(t,0,true);timed();const a=performance.now();timed();timed();w=Math.max(w,(performance.now()-a)/2)}return w};
-{let l=0;while(l<LV.length-1){if(l)detail(l);if(bench()<(l?21:15))break;l++;await rest()}if(l!==level)detail(l)}
+{let l=0,was=1e9;for(;l<LV.length;l++){if(l)detail(l);const ms=bench();await rest();if(ms<[15,24,29,29,99][l])break;if(l>1&&ms>was*.88){l--;break}was=ms}l=Math.min(l,LV.length-1);if(l!==level)detail(l)} // stop where less detail no longer buys speed
 show(0,0,true);draw();$('load').hidden=true;$('ui').hidden=false;setPlay(true);turned();
-R.setAnimationLoop(n=>{const raw=(n-last)/1000||0;last=n;tick(Math.min(.1,raw));draw();if(++seen>40&&raw<.5){avg=lerp(avg,raw,.05);if(avg>.03&&seen>90&&level<LV.length-1){detail(level+1);avg=.018;seen=0}}});
-window.film={detail,get level(){return level},seek(t){film=t;clockD=0;show(t,0,true)},tick,draw,rigs,W,CH,END,eye,cam,R,scene,get t(){return film},stop(){R.setAnimationLoop(null)},info(){R.info.autoReset=false;R.info.reset();draw();return{calls:R.info.render.calls,tri:R.info.render.triangles}}};
+R.setAnimationLoop(n=>{const raw=(n-last)/1000||0;last=n;tick(Math.min(.1,raw));draw();if(++seen>40&&raw<.5){avg=lerp(avg,raw,.05);if(avg>.041&&seen>90&&level<LV.length-1){detail(level+1);avg=.018;seen=0}}});
+step(100);window.film={marks,detail,get level(){return level},seek(t){film=t;clockD=0;show(t,0,true)},tick,draw,rigs,W,CH,END,eye,cam,R,scene,get t(){return film},stop(){R.setAnimationLoop(null)},info(){R.info.autoReset=false;R.info.reset();draw();return{calls:R.info.render.calls,tri:R.info.render.triangles}}};
