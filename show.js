@@ -87,12 +87,14 @@ function tick(dt){clockD=dt;rate=lerp(rate,playing?(slow?.18:1):0,1-Math.exp(-dt
 size();addEventListener('resize',()=>{size()});document.addEventListener('visibilitychange',()=>sound.run(!document.hidden&&playing));
 // every power is drawn once while the curtain is down, so nothing stutters later. Shadows come in only on fast devices, because turning them on means preparing every material again
 detail(1);for(const c of CH){c.fx.all=c.fx.list();for(const m of c.fx.all)m.visible=true}
-const extra=[...Object.values(W.skies),...Object.values(W.floors)].map(m=>{const o=new T.Mesh(W.sky.geometry,m);o.frustumCulled=false;scene.add(o);return o});try{await R.compileAsync(scene,cam)}catch{}for(const o of extra)scene.remove(o);step(64);await rest();
+const extra=[...Object.values(W.skies),...Object.values(W.floors)].map(m=>{const o=new T.Mesh(W.sky.geometry,m);o.frustumCulled=false;scene.add(o);return o});
+// prepared under the same conditions they are drawn in (a studio light set, an off-screen picture), otherwise all of it would be prepared twice
+scene.environment=W.envs.all;R.setRenderTarget(comp.renderTarget1);{const ready=()=>{const P=R.info.programs;return P.filter(p=>p.isReady()).length/P.length},tm=setInterval(()=>{try{step(Math.round(60+26*ready()))}catch{}},200);try{await R.compileAsync(scene,cam)}catch{}clearInterval(tm)}R.setRenderTarget(null);for(const o of extra)scene.remove(o);step(86);await rest();
 for(const c of CH)for(const m of c.fx.all)m.visible=false;
 const gl=R.getContext(),px=new Uint8Array(4),timed=()=>{draw();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};
 const warm=async(a,b)=>{const J=CH.flatMap((c,i)=>{const n=Math.ceil(c.fx.all.length/6);return Array.from({length:Math.max(1,n)},(_,k)=>[c,k])});let i=0;for(const[c,k]of J){show(c.t0+c.d*.5,0,true);c.fx.all.forEach((m,j)=>m.visible=(j/6|0)===k);timed();step(Math.round(lerp(a,b,++i/J.length)));await rest()}for(const c of CH)for(const m of c.fx.all)m.visible=false;cur=null};
-await warm(64,94);const bench=()=>{let w=0;for(const t of[CH[1].t0+5,CH[3].t0+9]){show(t,0,true);timed();const a=performance.now();timed();timed();w=Math.max(w,(performance.now()-a)/2)}return w};
-{let l=1,ms=bench();await rest();if(ms<9){detail(0);if(LV[0].sh)await warm(94,97);if(bench()>15)detail(1)}
+await warm(86,96);const bench=()=>{let w=0;for(const t of[CH[1].t0+5,CH[3].t0+9]){show(t,0,true);timed();const a=performance.now();timed();timed();w=Math.max(w,(performance.now()-a)/2)}return w};
+{let l=1,ms=bench();await rest();if(ms<9){detail(0);if(LV[0].sh)await warm(96,98);if(bench()>15)detail(1)}
 else{let was=ms;while(ms>=[0,24,29,29,99][l]&&l<LV.length-1){detail(++l);ms=bench();await rest();if(l>1&&ms>was*.88){detail(--l);break}was=ms}}} // stop where less detail no longer buys speed
 show(0,0,true);draw();$('load').hidden=true;$('ui').hidden=false;setPlay(true);turned();
 R.setAnimationLoop(n=>{const raw=(n-last)/1000||0;last=n;tick(Math.min(.1,raw));draw();if(!settled&&raw<.5&&++seen>30&&past.push(raw)>=90){const mid=past.sort((x,y)=>x-y)[45];past.length=seen=0;if(was&&mid>was*.88){detail(level-1);settled=true}else if(mid>.036&&level<LV.length-1){was=mid;detail(level+1)}else was=0}});
