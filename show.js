@@ -33,7 +33,7 @@ function path(K,u){let i=0;while(i<K.length-2&&u>=K[i+1][0])i++;const a=K[i],b=K
 const comp=new EffectComposer(R,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:low?0:4})),bloom=new UnrealBloomPass(new T.Vector2(4,4),.5,.6,.95),lens=makeLens(),lu=lens.uniforms;{const m=bloom.materialHighPassFilter;m.fragmentShader=m.fragmentShader.replace(/vec4 texel = texture2D\( tDiffuse, vUv \);/,'vec4 texel=texture2D(tDiffuse,vUv);texel.rgb=(texel.r+texel.g+texel.b<1e5)?clamp(texel.rgb,0.,9.):vec3(0.);')}comp.addPass(new RenderPass(scene,cam));comp.addPass(bloom);comp.addPass(new OutputPass());comp.addPass(lens);
 const MAX=Math.min(devicePixelRatio||1,low?1.5:2);let pr=MAX,level=0;
 /* four levels of detail. The device is timed on a heavy moment before the film starts, and again while it plays */
-const LV=[{s:low?0:4,m:low?384:896,sh:!low,p:MAX,n:1},{s:low?0:4,m:low?384:640,sh:false,p:Math.min(MAX,1.25),n:.85},{s:low?0:2,m:low?320:512,sh:false,p:Math.min(MAX,1),n:.7},{s:0,m:384,sh:false,p:Math.min(MAX,.8),n:.55,h:1},{s:0,m:256,sh:false,p:Math.min(MAX,.62),n:.4,h:1}];
+const LV=[{s:low?0:4,m:low?384:896,sh:!low,p:MAX,n:1},{s:low?0:4,m:low?384:640,sh:false,p:Math.min(MAX,1.25),n:.85},{s:low?0:2,m:low?320:512,sh:false,p:Math.min(MAX,1),n:.7,h:1},{s:0,m:384,sh:false,p:Math.min(MAX,.8),n:.55,h:1},{s:0,m:256,sh:false,p:Math.min(MAX,.62),n:.4,h:1}];
 function detail(l){level=l;const q=LV[l];pr=q.p;W.half=!!q.h;thin(q.n);W.gr.getRenderTarget().setSize(q.m,q.m);if(R.shadowMap.enabled!==q.sh){R.shadowMap.enabled=q.sh;W.sun.castShadow=q.sh;scene.traverse(o=>{if(o.material?.lights!==false&&o.material)o.material.needsUpdate=true})}for(const t of[comp.renderTarget1,comp.renderTarget2])if(t.samples!==q.s){t.samples=q.s;t.dispose()}size()}
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(pr);comp.setPixelRatio(pr);R.setSize(w,h,false);comp.setSize(w,h);cam.aspect=w/h;lu.as.value=w/h}
 
@@ -72,7 +72,7 @@ function title(c){const[a,b]=NAMES[c.id];$('t1').textContent=a;$('t2').textConte
 const fmt=()=>{const c=cur,u=now-c.t0,[a,b]=TIN[c.id];$('title').classList.toggle('on',u>a&&u<b)};
 
 /* ---------- playing ---------- */
-let playing=true,slow=false,rate=1,film=0,clockD=0,last=0,idle=0,seen=0,avg=0;
+let playing=true,slow=false,rate=1,film=0,clockD=0,last=0,idle=0,seen=0,was=0,settled=false;const past=[];
 const seek=t=>{film=clamp(t,0,END+60);show(film,0,true);sound.jump(film)};
 const setPlay=p=>{playing=p;$('play').setAttribute('aria-label',p?'หยุดภาพ':'เล่น');$('play').dataset.p=p?1:0;sound.run(p)};
 function bar(){const v=Math.min(1,film/END),end=film>=END-.05;$('fill').style.transform=`scaleX(${v})`;if(document.activeElement!==$('seek')||playing)$('seek').value=Math.min(film,END);for(const b of document.querySelectorAll('#chap button'))b.setAttribute('aria-current',b.dataset.c===cur.id);$('again').hidden=!end;fmt()}
@@ -93,5 +93,5 @@ const gl=R.getContext(),px=new Uint8Array(4),timed=()=>{draw();gl.readPixels(0,0
 const bench=()=>{let w=0;for(const t of[CH[1].t0+5,CH[3].t0+9]){show(t,0,true);timed();const a=performance.now();timed();timed();w=Math.max(w,(performance.now()-a)/2)}return w};
 {let l=0,was=1e9;for(;l<LV.length;l++){if(l)detail(l);const ms=bench();await rest();if(ms<[15,24,29,29,99][l])break;if(l>1&&ms>was*.88){l--;break}was=ms}l=Math.min(l,LV.length-1);if(l!==level)detail(l)} // stop where less detail no longer buys speed
 show(0,0,true);draw();$('load').hidden=true;$('ui').hidden=false;setPlay(true);turned();
-R.setAnimationLoop(n=>{const raw=(n-last)/1000||0;last=n;tick(Math.min(.1,raw));draw();if(++seen>40&&raw<.5){avg=lerp(avg,raw,.05);if(avg>.041&&seen>90&&level<LV.length-1){detail(level+1);avg=.018;seen=0}}});
+R.setAnimationLoop(n=>{const raw=(n-last)/1000||0;last=n;tick(Math.min(.1,raw));draw();if(!settled&&raw<.5&&++seen>30&&past.push(raw)>=90){const mid=past.sort((x,y)=>x-y)[45];past.length=seen=0;if(was&&mid>was*.88){detail(level-1);settled=true}else if(mid>.036&&level<LV.length-1){was=mid;detail(level+1)}else was=0}});
 step(100);window.film={marks,detail,get level(){return level},seek(t){film=t;clockD=0;show(t,0,true)},tick,draw,rigs,W,CH,END,eye,cam,R,scene,get t(){return film},stop(){R.setAnimationLoop(null)},info(){R.info.autoReset=false;R.info.reset();draw();return{calls:R.info.render.calls,tri:R.info.render.triangles}}};
